@@ -11,11 +11,8 @@ namespace DataFeedWatch\Connector\Plugin;
 
 use Magento\Catalog\Api\Data\ProductExtensionFactory;
 use Magento\Catalog\Model\Product;
-use Magento\Framework\App\Area;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ResourceConnection;
-use Magento\Framework\App\State;
-use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManager;
@@ -37,10 +34,6 @@ class CatalogPrice extends ExtensionAttributeAbstract
      * @var StoreManager
      */
     protected $storeManager;
-    /**
-     * @var State
-     */
-    protected $state;
 
     /**
      * CatalogPrice constructor.
@@ -48,36 +41,16 @@ class CatalogPrice extends ExtensionAttributeAbstract
      * @param ResourceConnection $resourceConnection
      * @param ScopeConfigInterface $scopeConfig
      * @param StoreManager $storeManager
-     * @param State $state
      */
     public function __construct(
         ProductExtensionFactory $extensionFactory,
         ResourceConnection $resourceConnection,
         ScopeConfigInterface $scopeConfig,
-        StoreManager $storeManager,
-        State $state
+        StoreManager $storeManager
     ) {
         parent::__construct($extensionFactory, $resourceConnection);
         $this->scopeConfig = $scopeConfig;
         $this->storeManager = $storeManager;
-        $this->state = $state;
-    }
-
-    /**
-     * @param Product $product
-     * @return Product
-     */
-    protected function setExtensionAttribute(Product $product): Product
-    {
-        try {
-            if ($this->state->getAreaCode() == Area::AREA_WEBAPI_REST) {
-                return parent::setExtensionAttribute($product);
-            } else {
-                return $product;
-            }
-        } catch (LocalizedException $e) {
-            return $product;
-        }
     }
 
     /**

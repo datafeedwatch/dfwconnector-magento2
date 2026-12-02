@@ -17,11 +17,9 @@ use Magento\Catalog\Model\Product;
 use Magento\CatalogInventory\Helper\Minsaleqty;
 use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use Magento\Framework\Api\DataObjectHelper;
-use Magento\Framework\App\Area;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\ResourceConnection;
-use Magento\Framework\App\State;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Module\Manager;
 use Magento\GroupedProduct\Model\Product\Type\Grouped;
@@ -33,10 +31,6 @@ class QtyAndStock extends Quantity
      * @var ScopeConfigInterface
      */
     protected $scopeConfig;
-    /**
-     * @var State
-     */
-    protected $state;
     /**
      * @var RequestInterface
      */
@@ -61,7 +55,6 @@ class QtyAndStock extends Quantity
      * @param Manager $moduleManager
      * @param StoreManagerInterface $storeManager
      * @param ScopeConfigInterface $scopeConfig
-     * @param State $state
      * @param RequestInterface $request
      * @param QtyAndStockFactory $qtyAndStockFactory
      * @param DataObjectHelper $dataObjectHelper
@@ -73,7 +66,6 @@ class QtyAndStock extends Quantity
         Manager $moduleManager,
         StoreManagerInterface $storeManager,
         ScopeConfigInterface $scopeConfig,
-        State $state,
         RequestInterface $request,
         QtyAndStockFactory $qtyAndStockFactory,
         DataObjectHelper $dataObjectHelper,
@@ -81,7 +73,6 @@ class QtyAndStock extends Quantity
     ) {
         parent::__construct($extensionFactory, $resourceConnection, $moduleManager, $storeManager);
         $this->scopeConfig = $scopeConfig;
-        $this->state = $state;
         $this->request = $request;
         $this->dataObjectHelper = $dataObjectHelper;
         $this->qtyAndStockFactory = $qtyAndStockFactory;
@@ -94,8 +85,7 @@ class QtyAndStock extends Quantity
     protected function setExtensionAttribute(Product $product): Product
     {
         try {
-            if ($this->state->getAreaCode() == Area::AREA_WEBAPI_REST
-                && $this->request->getParam('add_stock', false)
+            if ($this->request->getParam('add_stock', false)
                 && !in_array($product->getTypeId(), [Configurable::TYPE_CODE, Grouped::TYPE_CODE, Bundle::TYPE_CODE])) {
                 $extensionAttributes = $product->getExtensionAttributes();
                 $extensionAttributes = $extensionAttributes ?? $this->extensionFactory->create();
