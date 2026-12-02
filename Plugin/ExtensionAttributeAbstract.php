@@ -11,9 +11,6 @@ namespace DataFeedWatch\Connector\Plugin;
 
 use Magento\Catalog\Api\Data\ProductExtensionFactory;
 use Magento\Catalog\Model\Product;
-use Magento\Catalog\Model\ProductRepository;
-use Magento\Framework\Api\SearchResults;
-use Magento\Framework\App\ResourceConnection;
 
 /**
  * Class ExtensionAttributeAbstract
@@ -21,58 +18,15 @@ use Magento\Framework\App\ResourceConnection;
  */
 abstract class ExtensionAttributeAbstract
 {
-    /**
-     * @var ProductExtensionFactory
-     */
-    protected $extensionFactory;
-
-    /**
-     * @var ResourceConnection
-     */
-    protected $resourceConnection;
-
-    /**
-     * @param ProductExtensionFactory $extensionFactory
-     * @param ResourceConnection $resourceConnection
-     */
     public function __construct(
-        ProductExtensionFactory $extensionFactory,
-        ResourceConnection $resourceConnection
+        protected ProductExtensionFactory $extensionFactory,
+        protected \DataFeedWatch\Connector\Service\ProductData $productData
     ) {
-        $this->extensionFactory = $extensionFactory;
-        $this->resourceConnection = $resourceConnection;
     }
 
-    /**
-     * @param ProductRepository $subject
-     * @param Product $product
-     * @return Product
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-     */
-    public function afterGet(
-        ProductRepository $subject,
-        Product $product
-    ): Product {
+    public function apply(Product $product): Product
+    {
         return $this->setExtensionAttribute($product);
-    }
-
-    /**
-     * @param ProductRepository $subject
-     * @param SearchResults $searchResults
-     * @return SearchResults
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-     */
-    public function afterGetList(
-        ProductRepository $subject,
-        SearchResults $searchResults
-    ): SearchResults {
-        $products = $searchResults->getItems();
-
-        /** @var Product $product */
-        foreach ($products as $product) {
-            $this->setExtensionAttribute($product);
-        }
-        return $searchResults;
     }
 
     /**
